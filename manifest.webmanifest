@@ -1,7 +1,7 @@
 {
   "name": "Tesuji",
   "short_name": "Tesuji",
-  "description": "바둑 문제를 하루 몇 개씩 풀며 몸에 익히는 앱",
+  "description": "바둑 문제를 짬짬이 풀며 몸에 익히는 앱",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
