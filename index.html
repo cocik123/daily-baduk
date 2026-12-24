@@ -35,14 +35,16 @@ nav div{max-width:528px;margin:auto;display:flex;gap:8px}nav button{flex:1}nav [
 </style></head><body>
 <main id="app"></main>
 <nav aria-label="메뉴"><div><button data-v="feed">이어서</button><button data-v="all">전체</button></div></nav>
-<script src="lessons.js?v=5"></script><script src="data.js?v=5"></script><script src="data2.js?v=5"></script>
+<script src="lessons.js?v=6"></script><script src="data.js?v=6"></script><script src="data2.js?v=6"></script>
 <script>{
 const $=i=>document.getElementById(i),app=$('app'),by={};let N=9;for(const p of Q)by[p.id]=p;
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 // 기록 형식은 한자 앱과 같다: p[문제]={s:배운 날, d:다음 복습일, b:간격 단계, t:시각}.
 const GAP=[1,2,4,7,15,30,60],LS='baduk-v1';let S={p:{},c:0};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(LS)||'{}'))}catch{}
-const local=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch{}};
+// 앱을 두 곳에서 열어도 서로의 기록을 지우지 않게, 저장된 것을 다시 읽어 문제마다 더 최근 기록을 남긴다
+const sync=()=>{try{for(const[k,b]of Object.entries(JSON.parse(localStorage.getItem(LS)||'{}').p||{}))if(!S.p[k]||b.t>S.p[k].t)S.p[k]=b}catch{}};
+const local=()=>{sync();try{localStorage.setItem(LS,JSON.stringify(S))}catch{}};
 const save=(k,v)=>{S.p[k]={...v,t:Date.now()};local()};
 const known=p=>S.p[p.id]?.s,due=()=>Q.filter(p=>known(p)&&S.p[p.id].d<=day());
 // ---- 규칙: 보여 주는 수순에서 따낸 돌을 들어내고, 둘 수 없는 자리를 가린다
@@ -122,7 +124,7 @@ const draw=()=>{nav();
   app.innerHTML=`${st.top?'':`<div class="top"><h1>${P.l}강 ${L[P.l][0]}</h1>${rev?'<small>다시 보는 문제</small>':''}</div>`}${body()}${bar()}`;fit()}
  else if(view=='card'){app.innerHTML=`<div class="top"><button data-v2="all">목록으로</button><h1>${P.l}강 ${L[P.l][0]}</h1></div>${body()}${bar()}`;fit()}
  else app.innerHTML=`<h1>전체 문제</h1><p><small>궁금한 곳부터 골라 풀어도 돼요. 칠해진 칸은 풀어 본 문제예요. 강 번호는 노션 「바둑」 강의와 같아요.</small></p><h2>1강 바둑판과 돌</h2><p><small>문제는 없고 이론만 있어요.</small></p>${noteHtml(1)}`+Object.keys(L).map(l=>`<h2>${l}강 ${L[l][0]}</h2><p><small>${L[l][1]}</small></p>${noteHtml(l)}<div class="les">${Q.filter(p=>p.l==l).map((p,i)=>`<button data-k="${p.id}" class="${known(p)?'done':''}" aria-label="${l}강 ${i+1}번${known(p)?', 풂':''}">${i+1}</button>`).join('')}</div>`).join('')+`<h2>기록 백업</h2><p>푼 기록은 이 폰 안에만 있어요. 폰을 바꾸거나 브라우저 데이터를 지우기 전에 백업하세요.</p><div class="row"><button data-backup>백업 저장</button><label class="file">백업 불러오기<input type="file" id="restore" accept=".json,application/json"></label></div><p role="status" id="am">${am}</p>`};
-const show=()=>{clearTimeout(tm);P=null;rev=false;if(view=='card'){if(list[at])open(list[at],0)}else if(view=='feed'){const x=nextUp();if(x){rev=!!known(x);open(x,rev?Math.random()*8|0:0)}}draw();scrollTo(0,0)};
+const show=()=>{sync();clearTimeout(tm);P=null;rev=false;if(view=='card'){if(list[at])open(list[at],0)}else if(view=='feed'){const x=nextUp();if(x){rev=!!known(x);open(x,rev?Math.random()*8|0:0)}}draw();scrollTo(0,0)};
 const go=v=>{view=v;am='';show()};
 const saveFile=async(name,data)=>{const f=new File([data],name,{type:'application/json'});if(/iP(hone|ad|od)/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]}))return navigator.share({files:[f]});const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
 const note=t=>{am=t;const e=$('am');if(e)e.textContent=t};
