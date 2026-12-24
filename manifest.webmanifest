@@ -1,0 +1,15 @@
+{
+  "name": "Tesuji",
+  "short_name": "Tesuji",
+  "description": "바둑 문제를 하루 몇 개씩 풀며 몸에 익히는 앱",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#28508f",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
