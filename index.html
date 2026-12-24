@@ -24,6 +24,7 @@ button:focus-visible,.file:focus-within{outline:3px solid var(--ac);outline-offs
 .opts{display:grid;gap:8px;margin:12px 0}.opts.n{grid-template-columns:repeat(4,1fr)}.opts button{padding:12px 6px}
 .res{border-left:4px solid var(--ac);padding:2px 0 2px 12px;margin:14px 0}.res b{font-size:19px}
 .idea{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0}
+.note{display:flex;width:fit-content;align-items:center;min-height:44px;color:var(--ac);font-weight:700;text-underline-offset:4px}.note:focus-visible{outline:3px solid var(--ac);outline-offset:2px}.idea>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;column-gap:10px}.idea .note{margin:-8px 0;font-size:15px}
 .les{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}.les button{padding:4px}.done{background:var(--ac);color:var(--on)}
 .file{position:relative;display:grid;place-items:center;min-height:44px;border-radius:10px;background:var(--soft);font-weight:500}.file input{position:absolute;inset:0;width:100%;opacity:0}
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px))}
@@ -31,7 +32,7 @@ nav div{max-width:528px;margin:auto;display:flex;gap:8px}nav button{flex:1}nav [
 </style></head><body>
 <main id="app"></main>
 <nav aria-label="메뉴"><div><button data-v="feed">이어서</button><button data-v="all">전체</button></div></nav>
-<script src="lessons.js?v=2"></script><script src="data.js?v=2"></script>
+<script src="lessons.js?v=3"></script><script src="data.js?v=3"></script>
 <script>{
 const $=i=>document.getElementById(i),app=$('app'),N=9,by={};for(const p of Q)by[p.id]=p;
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -85,7 +86,9 @@ const tryAt=p=>{const ok=p==P.a,l=P.s?.[p];grade(ok);
 const tap=p=>{if(st.end)return;if(P.c&&P.k=='tap'){if(P.c.includes(p))tryAt(p);return}
  if(base[p])return;if(!put(base,'b',p)){st.sel=null;st.msg='그 자리는 규칙상 둘 수 없어요. 틀린 것으로 세지 않아요.';return draw()}
  if(st.sel==p)return tryAt(p);st.sel=p;st.msg='';draw()};
-const ideaHtml=l=>`<div class="idea"><b>${l}강 ${L[l][0]}</b><p>${L[l][1]}</p></div>`;
+// 노션 앱이 이 주소를 자기 링크로 등록해 두어, 안드로이드가 앱으로 넘겨준다
+const noteHtml=l=>NOTE[l]?`<a class="note" href="https://app.notion.com/p/${NOTE[l]}" target="_blank" rel="noopener" aria-label="${l}강 이론을 노션에서 보기">노션에서 이론 보기</a>`:'';
+const ideaHtml=l=>`<div class="idea"><div><b>${l}강 ${L[l][0]}</b>${noteHtml(l)}</div><p>${L[l][1]}</p></div>`;
 const body=()=>{const e=st.end,fin=e=='yes'||e=='shown';
  return `${st.top?ideaHtml(P.l):''}<p class="q">${P.q}</p><svg id="bd" viewBox="0 0 540 540" role="img" aria-label="9줄 바둑판. 흑 ${P.b.length}개, 백 ${P.w.length}개">${board()}</svg>
  ${P.k=='pick'?`<div class="opts ${P.o.every(o=>o.length<5)?'n':''}">${P.o.map((o,i)=>`<button data-o="${i}" ${e?'disabled':''} ${e&&(i==P.a||i==st.pk)?'style="opacity:1;outline:2px solid var(--ac)"':''}>${e?(i==P.a?'○ ':i==st.pk?'✕ ':''):''}${o}</button>`).join('')}</div>`
@@ -99,7 +102,7 @@ const draw=()=>{nav();const fin=st&&(st.end=='yes'||st.end=='shown');
   app.innerHTML=`${st.top?'':`<div class="top"><h1>${P.l}강 ${L[P.l][0]}</h1>${rev?'<small>다시 보는 문제</small>':''}</div>`}${body()}
   <div class="row">${fin?'<button class="go" data-nextf>다음 문제</button>':'<button data-skip>다른 문제 보기</button>'}</div>`}
  else if(view=='card')app.innerHTML=`<div class="top"><button data-v2="all">목록으로</button><h1>${P.l}강 ${L[P.l][0]}</h1></div>${body()}${fin&&at<list.length-1?`<div class="row"><button class="go" data-next>다음 문제</button></div>`:''}`;
- else app.innerHTML=`<h1>전체 문제</h1><p><small>궁금한 곳부터 골라 풀어도 돼요. 칠해진 칸은 풀어 본 문제예요. 강 번호는 노션 「바둑」 강의와 같아요. </small></p>`+Object.keys(L).map(l=>`<h2>${l}강 ${L[l][0]}</h2><p><small>${L[l][1]}</small></p><div class="les">${Q.filter(p=>p.l==l).map((p,i)=>`<button data-k="${p.id}" class="${known(p)?'done':''}" aria-label="${l}강 ${i+1}번${known(p)?', 풂':''}">${i+1}</button>`).join('')}</div>`).join('')+`<h2>기록 백업</h2><p>푼 기록은 이 폰 안에만 있어요. 폰을 바꾸거나 브라우저 데이터를 지우기 전에 백업하세요.</p><div class="row"><button data-backup>백업 저장</button><label class="file">백업 불러오기<input type="file" id="restore" accept=".json,application/json"></label></div><p role="status" id="am">${am}</p>`};
+ else app.innerHTML=`<h1>전체 문제</h1><p><small>궁금한 곳부터 골라 풀어도 돼요. 칠해진 칸은 풀어 본 문제예요. 강 번호는 노션 「바둑」 강의와 같아요.</small></p><h2>1강 바둑판과 돌</h2><p><small>문제는 없고 이론만 있어요.</small></p>${noteHtml(1)}`+Object.keys(L).map(l=>`<h2>${l}강 ${L[l][0]}</h2><p><small>${L[l][1]}</small></p>${noteHtml(l)}<div class="les">${Q.filter(p=>p.l==l).map((p,i)=>`<button data-k="${p.id}" class="${known(p)?'done':''}" aria-label="${l}강 ${i+1}번${known(p)?', 풂':''}">${i+1}</button>`).join('')}</div>`).join('')+`<h2>기록 백업</h2><p>푼 기록은 이 폰 안에만 있어요. 폰을 바꾸거나 브라우저 데이터를 지우기 전에 백업하세요.</p><div class="row"><button data-backup>백업 저장</button><label class="file">백업 불러오기<input type="file" id="restore" accept=".json,application/json"></label></div><p role="status" id="am">${am}</p>`};
 const show=()=>{clearTimeout(tm);P=null;rev=false;if(view=='card'){if(list[at])open(list[at],0)}else if(view=='feed'){const x=nextUp();if(x){rev=!!known(x);open(x,rev?Math.random()*8|0:0)}}draw();scrollTo(0,0)};
 const go=v=>{view=v;am='';show()};
 const saveFile=async(name,data)=>{const f=new File([data],name,{type:'application/json'});if(/iP(hone|ad|od)/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]}))return navigator.share({files:[f]});const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};

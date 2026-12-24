@@ -7,7 +7,7 @@
 - 푼 기록은 폰 안에만 저장됩니다. "전체" 탭에서 백업할 수 있습니다.
 
 ## 파일
-- `index.html` 화면과 동작, `data.js` 문제, `lessons.js` 강별 핵심, `sw.js` 오프라인 저장
+- `index.html` 화면과 동작, `data.js` 문제, `lessons.js` 강별 핵심과 노션 페이지 주소, `sw.js` 오프라인 저장
 - 고칠 때마다 `sw.js`의 버전과 `index.html`의 `?v=` 번호를 함께 올립니다.
 
 ## 문제 만들기 (`tools`)
