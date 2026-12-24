@@ -11,7 +11,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#14161b);--ink:light-dark(#15181f,#eef1f7);--sub:light-dark(#565d6b,#aab2c2);--ac:light-dark(#28508f,#9dbdf5);--on:light-dark(#fff,#0d1422);--soft:light-dark(#eaf0f9,#222836);--line:light-dark(#ccd6e6,#39435a)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-main{max-width:560px;margin:auto;padding:12px 16px 110px}
+main{max-width:560px;margin:auto;padding:12px 16px calc(132px + env(safe-area-inset-bottom,0px))}
 h1{font-size:19px;margin:0;line-height:1.3}h2{font-size:17px;margin:28px 0 8px;color:var(--ac)}p{margin:6px 0}small{font-size:14px;color:var(--sub)}
 button{font:inherit;font-weight:500;color:inherit;min-height:44px;border:0;border-radius:10px;background:var(--soft);padding:8px 14px;cursor:pointer}
 button:focus-visible,.file:focus-within{outline:3px solid var(--ac);outline-offset:2px}button:disabled{opacity:.4}
@@ -27,12 +27,15 @@ button:focus-visible,.file:focus-within{outline:3px solid var(--ac);outline-offs
 .note{display:flex;width:fit-content;align-items:center;min-height:44px;color:var(--ac);font-weight:700;text-underline-offset:4px}.note:focus-visible{outline:3px solid var(--ac);outline-offset:2px}.idea>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;column-gap:10px}.idea .note{margin:-8px 0;font-size:15px}
 .les{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}.les button{padding:4px}.done{background:var(--ac);color:var(--on)}
 .file{position:relative;display:grid;place-items:center;min-height:44px;border-radius:10px;background:var(--soft);font-weight:500}.file input{position:absolute;inset:0;width:100%;opacity:0}
+/* 누를 버튼은 늘 메뉴 바로 위 같은 자리에 둔다. 글이 길어도 내려가지 않고 이어 풀 수 있다 */
+.act{position:fixed;inset:auto 0 calc(61px + env(safe-area-inset-bottom,0px));background:var(--bg);padding:6px 16px}.act div{max-width:528px;margin:auto;display:flex;gap:8px}.act button{flex:1}.act .go{flex:1.6}
+.res{scroll-margin:12px 0 calc(125px + env(safe-area-inset-bottom,0px))}#bd{scroll-margin:12px}
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px))}
 nav div{max-width:528px;margin:auto;display:flex;gap:8px}nav button{flex:1}nav [aria-current=page]{background:var(--ac);color:var(--on)}
 </style></head><body>
 <main id="app"></main>
 <nav aria-label="메뉴"><div><button data-v="feed">이어서</button><button data-v="all">전체</button></div></nav>
-<script src="lessons.js?v=4"></script><script src="data.js?v=4"></script><script src="data2.js?v=4"></script>
+<script src="lessons.js?v=5"></script><script src="data.js?v=5"></script><script src="data2.js?v=5"></script>
 <script>{
 const $=i=>document.getElementById(i),app=$('app'),by={};let N=9;for(const p of Q)by[p.id]=p;
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -85,13 +88,13 @@ const grade=ok=>{if(!st.first)return;st.first=false;const o=S.p[P.id];
 const WRONG={2:'이 자리는 백의 마지막 활로가 아니에요.',3:P=>P.m?'이 자리로는 단수에서 벗어나지 못해요.':'여기서는 두 곳이 동시에 단수가 되지 않아요.',4:'여기는 둘 수 있는 자리예요.',5:'두 덩어리에 함께 붙은 자리가 아니에요.',6:'이쪽에서 몰면 백이 빠져나가요.',7:'백이 빠져나갈 길이 남아요.'};
 const live=()=>/살/.test(P.q)&&!/백의 급소/.test(P.q);
 const tryAt=p=>{const ok=p==P.a,l=P.s?.[p];grade(ok);
- if(ok){st.end='yes';st.msg='';if(P.l==4){st.sel=null;st.ok=p;return draw()}play(l||[p]);st.ok=p;return draw()}
+ if(ok){st.end='yes';st.msg='';if(P.l==4){st.sel=null;st.ok=p;draw();return see('.res')}play(l||[p]);st.ok=p;draw();return see('.res')}
  st.end='no';if(P.l>20){st.msg=P.h||'';play([p])}else if(l&&P.l>6&&(l.length>1||!live())){st.msg=live()?`백이 이렇게 들어오면 깨끗하게 살지 못해요.`:l.length>1?'백이 이렇게 버티면 깨끗하게 잡지 못해요.':'백이 손을 빼도 버틸 수 있는 모양이에요.';play(l)}
  else{const w=WRONG[P.l];st.msg=(P.l<8&&!(l&&P.l==7)?(typeof w=='function'?w(P):w):'급한 곳이 아니에요. △ 돌 가까이에서 둘로 나뉘는 자리나 활로가 줄어드는 자리를 찾아보세요.');if(P.l!=4)play([p]);else st.sel=null}
- st.bad=p;draw()};
+ st.bad=p;draw();see('.res')};
 // 보기 '가'가 곧 후보 자리 가인 문제(21강부터)만 판을 눌러 고를 수 있다
 const spots=()=>P.k=='pick'&&P.l>20&&P.c||null;
-const pick=i=>{st.pk=i;const ok=i==P.a;grade(ok);st.end=ok?'yes':'shown';const c=spots();if(c){st.ok=c[P.a];if(!ok)st.bad=c[i]}if(P.r)play(P.r);draw()};
+const pick=i=>{st.pk=i;const ok=i==P.a;grade(ok);st.end=ok?'yes':'shown';const c=spots();if(c){st.ok=c[P.a];if(!ok)st.bad=c[i]}if(P.r)play(P.r);draw();see('.res')};
 const tap=p=>{if(st.end)return;if(P.k=='pick'){const i=(spots()||[]).indexOf(p);if(i>=0)pick(i);return}if(P.c&&P.k=='tap'){if(P.c.includes(p))tryAt(p);return}
  if(base[p])return;if(!put(base,'b',p)){st.sel=null;st.msg='그 자리는 규칙상 둘 수 없어요. 틀린 것으로 세지 않아요.';return draw()}
  if(st.sel==p)return tryAt(p);st.sel=p;st.msg='';draw()};
@@ -100,24 +103,31 @@ const noteHtml=l=>NOTE[l]?`<a class="note" href="https://app.notion.com/p/${NOTE
 const ideaHtml=l=>`<div class="idea"><div><b>${l}강 ${L[l][0]}</b>${noteHtml(l)}</div><p>${L[l][1]}</p></div>`;
 const body=()=>{const e=st.end,fin=e=='yes'||e=='shown';
  return `${st.top?ideaHtml(P.l):''}<p class="q">${P.q}</p>${P.e?'':`<svg id="bd" viewBox="${60*P.v[0]} ${60*(N-1-P.v[3])} ${60*dim()[0]} ${60*dim()[1]}" style="width:min(100%,${60*dim()[0]/dim()[1]}vh)" role="img" aria-label="${N}줄 바둑판${P.v[2]-P.v[0]<N-1||P.v[3]-P.v[1]<N-1?'의 일부':''}. 흑 ${P.b.length}개, 백 ${P.w.length}개">${board()}</svg>`}
- ${P.k=='pick'?`<div class="opts" ${P.o.every(o=>o.length<5)?`style="grid-template-columns:repeat(${P.o.length},1fr)"`:P.o.length==4&&P.o.every(o=>o.length<10)?'style="grid-template-columns:1fr 1fr"':''}>${P.o.map((o,i)=>`<button data-o="${i}" ${e?'disabled':''} ${e&&(i==P.a||i==st.pk)?'style="opacity:1;outline:2px solid var(--ac)"':''}>${e?(i==P.a?'○ ':i==st.pk?'✕ ':''):''}${o}</button>`).join('')}</div>`
- :!e&&!P.c?`<div class="row"><button class="go" data-put ${st.sel==null?'disabled':''}>${st.sel==null?'둘 자리를 누르세요':'여기에 두기'}</button></div>`:''}
- <div role="status">${!e&&st.msg?`<p>${st.msg}</p>`:''}${e=='no'?`<div class="res"><b>✕ 다시 생각해 봐요</b><p>${st.msg}</p></div><div class="row"><button data-re>다시 풀기</button><button data-show>답 보기</button></div>`:''}
+ ${P.k=='pick'?`<div class="opts" ${P.o.every(o=>o.length<5)?`style="grid-template-columns:repeat(${P.o.length},1fr)"`:P.o.length==4&&P.o.every(o=>o.length<10)?'style="grid-template-columns:1fr 1fr"':''}>${P.o.map((o,i)=>`<button data-o="${i}" ${e?'disabled':''} ${e&&(i==P.a||i==st.pk)?'style="opacity:1;outline:2px solid var(--ac)"':''}>${e?(i==P.a?'○ ':i==st.pk?'✕ ':''):''}${o}</button>`).join('')}</div>`:''}
+ <div role="status">${!e&&st.msg?`<p>${st.msg}</p>`:''}${e=='no'?`<div class="res"><b>✕ 다시 생각해 봐요</b><p>${st.msg}</p></div>`:''}
  ${fin?`<div class="res"><b>${e=='yes'?'○ 맞았어요':'답'}</b><p>${P.y}</p></div>`:''}</div>
- ${fin?`${(P.r||P.s?.[P.a])?.length>1?`<div class="row"><button data-again>수순 다시 보기</button></div>`:''}${st.top?'':ideaHtml(P.l)}`:''}`};
+ ${fin&&!st.top?ideaHtml(P.l):''}`};
+// 아래 고정 버튼: 두기 → (틀리면) 다시 풀기, 답 보기 → 다음 문제
+const bar=()=>{const e=st.end,fin=e=='yes'||e=='shown',feed=view=='feed',b=[];
+ if(!e){if(feed)b.push('<button data-skip>다른 문제 보기</button>');if(P.k=='tap'&&!P.c)b.push(`<button class="go" data-put ${st.sel==null?'disabled':''}>${st.sel==null?'둘 자리를 누르세요':'여기에 두기'}</button>`)}
+ else if(e=='no')b.push('<button data-re>다시 풀기</button><button data-show>답 보기</button>',feed?'<button data-nextf>다음 문제</button>':'');
+ else{if((P.r||P.s?.[P.a])?.length>1)b.push('<button data-again>수순 다시 보기</button>');if(feed||at<list.length-1)b.push(`<button class="go" ${feed?'data-nextf':'data-next'}>다음 문제</button>`)}
+ return b.length?`<div class="act"><div>${b.join('')}</div></div>`:''};
+// 문제와 보기가 한 화면에 들어오도록 넘칠 때만 판을 줄인다. 72%까지 줄여도 넘치면 원래 크기로 두고 내려 보게 한다
+const fit=()=>{const b=$('bd');if(!b)return;if(!st.w){const o=app.querySelector('.opts')||b,a=app.querySelector('.act'),w=b.clientWidth,h=b.clientHeight,over=o.getBoundingClientRect().bottom+scrollY+6-(innerHeight-(a?.offsetHeight||0)-61),n=w*(1-over/h);st.w=over>0&&n>=w*.72?n+'px':'full'}if(st.w!='full')b.style.width=st.w};
+const see=q=>app.querySelector(q)?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 const nav=()=>{for(const b of document.querySelectorAll('nav button'))b.dataset.v==view||(view=='card'&&b.dataset.v=='all')?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')};
-const draw=()=>{nav();const fin=st&&(st.end=='yes'||st.end=='shown');
+const draw=()=>{nav();
  if(view=='feed'){if(!P){app.innerHTML=`<h1>건너뛴 문제만 남았어요</h1><div class="row"><button class="go" data-unskip>처음부터 다시 보기</button></div>`;return}
-  app.innerHTML=`${st.top?'':`<div class="top"><h1>${P.l}강 ${L[P.l][0]}</h1>${rev?'<small>다시 보는 문제</small>':''}</div>`}${body()}
-  <div class="row">${fin?'<button class="go" data-nextf>다음 문제</button>':'<button data-skip>다른 문제 보기</button>'}</div>`}
- else if(view=='card')app.innerHTML=`<div class="top"><button data-v2="all">목록으로</button><h1>${P.l}강 ${L[P.l][0]}</h1></div>${body()}${fin&&at<list.length-1?`<div class="row"><button class="go" data-next>다음 문제</button></div>`:''}`;
+  app.innerHTML=`${st.top?'':`<div class="top"><h1>${P.l}강 ${L[P.l][0]}</h1>${rev?'<small>다시 보는 문제</small>':''}</div>`}${body()}${bar()}`;fit()}
+ else if(view=='card'){app.innerHTML=`<div class="top"><button data-v2="all">목록으로</button><h1>${P.l}강 ${L[P.l][0]}</h1></div>${body()}${bar()}`;fit()}
  else app.innerHTML=`<h1>전체 문제</h1><p><small>궁금한 곳부터 골라 풀어도 돼요. 칠해진 칸은 풀어 본 문제예요. 강 번호는 노션 「바둑」 강의와 같아요.</small></p><h2>1강 바둑판과 돌</h2><p><small>문제는 없고 이론만 있어요.</small></p>${noteHtml(1)}`+Object.keys(L).map(l=>`<h2>${l}강 ${L[l][0]}</h2><p><small>${L[l][1]}</small></p>${noteHtml(l)}<div class="les">${Q.filter(p=>p.l==l).map((p,i)=>`<button data-k="${p.id}" class="${known(p)?'done':''}" aria-label="${l}강 ${i+1}번${known(p)?', 풂':''}">${i+1}</button>`).join('')}</div>`).join('')+`<h2>기록 백업</h2><p>푼 기록은 이 폰 안에만 있어요. 폰을 바꾸거나 브라우저 데이터를 지우기 전에 백업하세요.</p><div class="row"><button data-backup>백업 저장</button><label class="file">백업 불러오기<input type="file" id="restore" accept=".json,application/json"></label></div><p role="status" id="am">${am}</p>`};
 const show=()=>{clearTimeout(tm);P=null;rev=false;if(view=='card'){if(list[at])open(list[at],0)}else if(view=='feed'){const x=nextUp();if(x){rev=!!known(x);open(x,rev?Math.random()*8|0:0)}}draw();scrollTo(0,0)};
 const go=v=>{view=v;am='';show()};
 const saveFile=async(name,data)=>{const f=new File([data],name,{type:'application/json'});if(/iP(hone|ad|od)/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]}))return navigator.share({files:[f]});const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
 const note=t=>{am=t;const e=$('am');if(e)e.textContent=t};
 const D=/^\d{4}-\d\d-\d\d$/;
-const restore=async f=>{try{const o=JSON.parse(await f.text());if(!o||typeof o.p!='object'||!o.p)throw 0;let n=0;for(const[k,b]of Object.entries(o.p)){if(!by[k]||!b||!D.test(b.s)||!D.test(b.d))continue;const a=S.p[k];if(!a||+b.t>a.t){S.p[k]={s:b.s,d:b.d,b:Math.max(0,Math.min(6,+b.b|0)),t:+b.t||0};n++}}
+const restore=async f=>{try{const o=JSON.parse(await f.text());if(!o||typeof o.p!='object'||!o.p)throw 0;let n=0;for(const[k,b]of Object.entries(o.p)){if(!Object.hasOwn(by,k)||!b||!D.test(b.s)||!D.test(b.d))continue;const a=S.p[k];if(!a||+b.t>a.t){S.p[k]={s:b.s,d:b.d,b:Math.max(0,Math.min(6,+b.b|0)),t:+b.t||0};n++}}
  local();draw();note(n?n+'문제의 기록을 불러왔어요.':'이 백업에 새로 가져올 바둑 기록이 없어요.')}catch{note('이 파일은 바둑 백업이 아니에요.')}};
 app.addEventListener('change',e=>{if(e.target.id=='restore'&&e.target.files[0])restore(e.target.files[0])});
 app.addEventListener('click',e=>{const s=e.target.closest('#bd');if(s){const r=s.getBoundingClientRect(),[w,h]=dim(),x=P.v[0]+Math.floor((e.clientX-r.left)/r.width*w),y=P.v[3]-Math.floor((e.clientY-r.top)/r.height*h);if(x>=P.v[0]&&x<=P.v[2]&&y>=P.v[1]&&y<=P.v[3])tap(x+N*y);return}
@@ -125,7 +135,7 @@ app.addEventListener('click',e=>{const s=e.target.closest('#bd');if(s){const r=s
  if('put'in d)tryAt(st.sel);
  else if(d.o)pick(+d.o);
  else if('re'in d){reset();draw()}
- else if('show'in d||'again'in d){st.bad=null;if('show'in d)st.end='shown';if(P.l==4&&P.k=='tap'){st.g=base;st.n={}}else play(P.r||P.s?.[P.a]||[P.a]);st.ok=P.k=='tap'?P.a:spots()?.[P.a]??null;draw()}
+ else if('show'in d||'again'in d){st.bad=null;if('show'in d)st.end='shown';if(P.l==4&&P.k=='tap'){st.g=base;st.n={}}else play(P.r||P.s?.[P.a]||[P.a]);st.ok=P.k=='tap'?P.a:spots()?.[P.a]??null;draw();see('show'in d?'.res':'#bd')}
  else if('next'in d){at++;show()}
  else if('nextf'in d)show();
  else if('skip'in d){skip.add(P.id);show()}
@@ -134,6 +144,6 @@ app.addEventListener('click',e=>{const s=e.target.closest('#bd');if(s){const r=s
  else if(d.k){list=Q.filter(p=>p.l==by[d.k].l);at=list.indexOf(by[d.k]);view='card';show()}
  else if('backup'in d)saveFile('Tesuji-backup-'+day()+'.json',JSON.stringify(S)).then(()=>note('백업 파일을 만들었어요.')).catch(()=>note('저장을 취소했어요.'))});
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>go(b.dataset.v);
-go('feed');navigator.storage?.persist?.().catch(()=>{});
+go('feed');addEventListener('resize',()=>{if(view!='all'&&P){st.w='';draw()}});navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }</script></body></html>
