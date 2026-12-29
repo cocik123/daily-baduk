@@ -25,6 +25,7 @@ button:focus-visible,.file:focus-within{outline:3px solid var(--ac);outline-offs
 .res{border-left:4px solid var(--ac);padding:2px 0 2px 12px;margin:14px 0}.res b{font-size:19px}
 .idea{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0}
 .note{display:flex;width:fit-content;align-items:center;min-height:44px;color:var(--ac);font-weight:700;text-underline-offset:4px}.note:focus-visible{outline:3px solid var(--ac);outline-offset:2px}.idea>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;column-gap:10px}.idea .note{margin:-8px 0;font-size:15px}
+details{border-bottom:1px solid var(--line)}summary{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:6px 0;font-weight:700;cursor:pointer}summary::-webkit-details-marker{display:none}summary small{font-weight:400;white-space:nowrap}details[open]{padding-bottom:16px}details[open] summary{color:var(--ac)}summary:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 .les{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}.les button{padding:4px}.done{background:var(--ac);color:var(--on)}
 .file{position:relative;display:grid;place-items:center;min-height:44px;border-radius:10px;background:var(--soft);font-weight:500}.file input{position:absolute;inset:0;width:100%;opacity:0}
 /* 누를 버튼은 늘 메뉴 바로 위 같은 자리에 둔다. 글이 길어도 내려가지 않고 이어 풀 수 있다 */
@@ -35,7 +36,7 @@ nav div{max-width:528px;margin:auto;display:flex;gap:8px}nav button{flex:1}nav [
 </style></head><body>
 <main id="app"></main>
 <nav aria-label="메뉴"><div><button data-v="feed">이어서</button><button data-v="all">전체</button></div></nav>
-<script src="lessons.js?v=6"></script><script src="data.js?v=6"></script><script src="data2.js?v=6"></script>
+<script src="lessons.js?v=7"></script><script src="data.js?v=7"></script><script src="data2.js?v=7"></script>
 <script>{
 const $=i=>document.getElementById(i),app=$('app'),by={};let N=9;for(const p of Q)by[p.id]=p;
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -123,8 +124,8 @@ const draw=()=>{nav();
  if(view=='feed'){if(!P){app.innerHTML=`<h1>건너뛴 문제만 남았어요</h1><div class="row"><button class="go" data-unskip>처음부터 다시 보기</button></div>`;return}
   app.innerHTML=`${st.top?'':`<div class="top"><h1>${P.l}강 ${L[P.l][0]}</h1>${rev?'<small>다시 보는 문제</small>':''}</div>`}${body()}${bar()}`;fit()}
  else if(view=='card'){app.innerHTML=`<div class="top"><button data-v2="all">목록으로</button><h1>${P.l}강 ${L[P.l][0]}</h1></div>${body()}${bar()}`;fit()}
- else app.innerHTML=`<h1>전체 문제</h1><p><small>궁금한 곳부터 골라 풀어도 돼요. 칠해진 칸은 풀어 본 문제예요. 강 번호는 노션 「바둑」 강의와 같아요.</small></p><h2>1강 바둑판과 돌</h2><p><small>문제는 없고 이론만 있어요.</small></p>${noteHtml(1)}`+Object.keys(L).map(l=>`<h2>${l}강 ${L[l][0]}</h2><p><small>${L[l][1]}</small></p>${noteHtml(l)}<div class="les">${Q.filter(p=>p.l==l).map((p,i)=>`<button data-k="${p.id}" class="${known(p)?'done':''}" aria-label="${l}강 ${i+1}번${known(p)?', 풂':''}">${i+1}</button>`).join('')}</div>`).join('')+`<h2>기록 백업</h2><p>푼 기록은 이 폰 안에만 있어요. 폰을 바꾸거나 브라우저 데이터를 지우기 전에 백업하세요.</p><div class="row"><button data-backup>백업 저장</button><label class="file">백업 불러오기<input type="file" id="restore" accept=".json,application/json"></label></div><p role="status" id="am">${am}</p>`};
-const show=()=>{sync();clearTimeout(tm);P=null;rev=false;if(view=='card'){if(list[at])open(list[at],0)}else if(view=='feed'){const x=nextUp();if(x){rev=!!known(x);open(x,rev?Math.random()*8|0:0)}}draw();scrollTo(0,0)};
+ else app.innerHTML=`<h1>전체 문제</h1><p><small>강을 누르면 문제가 펼쳐져요. 궁금한 곳부터 풀어도 돼요. 칠해진 칸은 풀어 본 문제예요. 강 번호는 노션 「바둑」 강의와 같아요.</small></p><details name="les"><summary>1강 바둑판과 돌<small>이론만</small></summary>${noteHtml(1)}</details>`+Object.keys(L).map(l=>{const q=Q.filter(p=>p.l==l);return`<details name="les" ${(list[at]||by[last])?.l==l?'open':''}><summary>${l}강 ${L[l][0]}<small>${q.filter(known).length} / ${q.length}</small></summary><p>${L[l][1]}</p>${noteHtml(l)}<div class="les">${q.map((p,i)=>`<button data-k="${p.id}" class="${known(p)?'done':''}" aria-label="${l}강 ${i+1}번${known(p)?', 풂':''}">${i+1}</button>`).join('')}</div></details>`}).join('')+`<h2>기록 백업</h2><p>푼 기록은 이 폰 안에만 있어요. 폰을 바꾸거나 브라우저 데이터를 지우기 전에 백업하세요.</p><div class="row"><button data-backup>백업 저장</button><label class="file">백업 불러오기<input type="file" id="restore" accept=".json,application/json"></label></div><p role="status" id="am">${am}</p>`};
+const show=()=>{sync();clearTimeout(tm);P=null;rev=false;if(view=='card'){if(list[at])open(list[at],0)}else if(view=='feed'){const x=nextUp();if(x){rev=!!known(x);open(x,rev?Math.random()*8|0:0)}}draw();scrollTo(0,0);if(view=='all'&&list[at])app.querySelector('details[open]')?.scrollIntoView()};
 const go=v=>{view=v;am='';show()};
 const saveFile=async(name,data)=>{const f=new File([data],name,{type:'application/json'});if(/iP(hone|ad|od)/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]}))return navigator.share({files:[f]});const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
 const note=t=>{am=t;const e=$('am');if(e)e.textContent=t};

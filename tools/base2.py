@@ -52,7 +52,7 @@ def add(l,q,why,opts=None,a=0,B="",W="",n=9,v=None,c="",x=None,r="",f='b',m="",g
     if m: d['m']=[I(p,n) for p in s(m)]
     if g: d['g']=sorted(I(p,n) for p in s(g))
     if h: d['h']=h
-    d['id']="%d-%s"%(l,hashlib.md5(json.dumps([q,d['b'],d['w'],d.get('c'),d.get('x'),d.get('v'),d.get('g'),d.get('m'),sorted(map(str,opts or []))],ensure_ascii=False).encode()).hexdigest()[:7])
+    d['id']="%d-%s"%(l,hashlib.md5(json.dumps([re.sub('‘([가나다라])’(?!년)',r'\1',q),d['b'],d['w'],d.get('c'),d.get('x'),d.get('v'),d.get('g'),d.get('m'),sorted(map(str,opts or []))],ensure_ascii=False).encode()).hexdigest()[:7])
     assert d['id'] not in {z['id'] for z in OUT},("겹치는 문제",q); d['lv']=lv; OUT.append(d); return d
 def nums(k,R=R,step=1,lo=1):
     s={k}

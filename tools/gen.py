@@ -24,8 +24,10 @@ def tr(b,c,p):
     return d,x
 def canon(b,extra=()):
     return min(repr(sorted((f(p),c) for p,c in b.g.items()))+repr(sorted(map(f,extra))) for f in SYM)
+# 글만 다듬은 물음. 번호(id)는 푼 기록의 열쇠라서 처음 글로 계산해 그대로 둔다
+OLDQ={'‘가’~‘라’ 가운데 흑이 둘 수 없는 곳은?':'가·나·다·라 중 흑이 둘 수 없는 곳은?','축으로 △ 백을 잡으려면 ‘가’와 ‘나’ 중 어디로 몰까요?':'축으로 △ 백을 잡으려면 가와 나 중 어디로 몰까요?','흑이 ‘가’에 두어 백을 따냈어요. 백은 바로 되따낼 수 있을까요?':'흑이 가에 두어 백을 따냈어요. 백은 바로 되따낼 수 있을까요?'}
 def prob(les,kind,b,q,why,mark=(),ans=None,cand=(),opts=None,lines=None,lv=0):
-    k=canon(b,list(mark)+list(cand))+kind+q
+    k=canon(b,list(mark)+list(cand))+kind+OLDQ.get(q,q)
     r=dict(id="%d-%s"%(les,hashlib.md5(k.encode()).hexdigest()[:7]),l=les,k=kind,b=sorted(I(p) for p in b.g if b.g[p]=='B'),w=sorted(I(p) for p in b.g if b.g[p]=='W'),q=q,y=why,a=ans if kind=='pick' else I(ans),lv=lv)
     if mark: r['m']=sorted(map(I,mark))
     if cand: r['c']=[I(p) for p in cand]
@@ -99,7 +101,7 @@ def g4(R):
         elif any(q in b.g for q in b.nb(m)): free.append(m)
     if len(bad)!=1 or not tricky or len(free)<2: return
     c=[bad[0],tricky[0][0]]+R.sample(free,2); R.shuffle(c)
-    return prob(4,'tap',b,"가·나·다·라 중 흑이 둘 수 없는 곳은?",f"여기에 두면 내 돌의 활로가 0이고, 따낼 백 돌도 없어요. 똑같이 막혀 보이는 {'가나다라'[c.index(tricky[0][0])]}는 두는 순간 백 {tricky[0][1]}개가 따여 활로가 생기니 둘 수 있어요. 상대 돌을 먼저 들어낸 뒤 내 활로를 세기 때문이에요.",(),bad[0],c,lv=len(b.g))
+    return prob(4,'tap',b,"‘가’~‘라’ 가운데 흑이 둘 수 없는 곳은?",f"여기에 두면 내 돌의 활로가 0이고, 따낼 백 돌도 없어요. 똑같이 막혀 보이는 ‘{'가나다라'[c.index(tricky[0][0])]}’는 두는 순간 백 {tricky[0][1]}개가 따여 활로가 생기니 둘 수 있어요. 상대 돌을 먼저 들어낸 뒤 내 활로를 세기 때문이에요.",(),bad[0],c,lv=len(b.g))
 # ---------- 5강 연결과 끊음
 def g5(R):
     b=scatter(R,R.randint(6,10),5,4)
@@ -139,7 +141,7 @@ def g6(R):
     if sum(res)==1:
         m=L2[res.index(True)]; ln=ladder(b,t,m)
         if len(ln)<7: return
-        return prob(6,'tap',b,"축으로 △ 백을 잡으려면 가와 나 중 어디로 몰까요?",f"이쪽에서 몰면 백이 늘어도 활로가 늘 2개에서 1개로 돌아와요. 판의 끝이나 흑 돌에 막힐 때까지 {len(ln)}수 만에 잡혀요. 반대쪽에서 몰면 백이 활로를 3개로 늘리거나 백 돌과 이어져 빠져나가요.",[t],m,L2,lines={str(I(m)):ln},lv=len(ln))
+        return prob(6,'tap',b,"축으로 △ 백을 잡으려면 ‘가’와 ‘나’ 중 어디로 몰까요?",f"이쪽에서 몰면 백이 늘어도 활로가 늘 2개에서 1개로 돌아와요. 판의 끝이나 흑 돌에 막힐 때까지 {len(ln)}수 만에 잡혀요. 반대쪽에서 몰면 백이 활로를 3개로 늘리거나 백 돌과 이어져 빠져나가요.",[t],m,L2,lines={str(I(m)):ln},lv=len(ln))
 def g6b(R):
     f=R.choice(SYM); b=Board("B7 C8 D8","C7"); p=R.choice([q for q in ALL if q not in b.g and q[0]+q[1]>2])
     b.g[p]='W'; b=mk({f(q):c for q,c in b.g.items()}); t=f(xy("C7"))
@@ -157,9 +159,9 @@ def g9(R):
         if d and x and len(d.libs(m))==1 and len(d.group(m))==1: c.append((m,d,x))
     if len(c)!=1: return
     m,d,x=c[0]; q=next(iter(d.libs(m)))
-    if len(x)==1: return prob(9,'pick',b,"흑이 가에 두어 백을 따냈어요. 백은 바로 되따낼 수 있을까요?","한 점을 따낸 흑 돌이 다시 한 점으로 단수가 된 모양, 패(劫)예요. 바로 되따내면 똑같은 판이 끝없이 되풀이되기 때문에, 백은 다른 곳에 한 번 둔 다음에만 되따낼 수 있어요.",(),1,[m],["바로 되따낼 수 있다","한 번은 다른 곳에 둬야 한다"],lv=len(b.g))
+    if len(x)==1: return prob(9,'pick',b,"흑이 ‘가’에 두어 백을 따냈어요. 백은 바로 되따낼 수 있을까요?","한 점을 따낸 흑 돌이 다시 한 점으로 단수가 된 모양, 패(劫)예요. 바로 되따내면 똑같은 판이 끝없이 되풀이되기 때문에, 백은 다른 곳에 한 번 둔 다음에만 되따낼 수 있어요.",(),1,[m],["바로 되따낼 수 있다","한 번은 다른 곳에 둬야 한다"],lv=len(b.g))
     if not d.legal('W',q): return
-    return prob(9,'pick',b,"흑이 가에 두어 백을 따냈어요. 백은 바로 되따낼 수 있을까요?",f"흑이 따낸 돌은 {len(x)}개예요. 백이 되따내도 처음과 다른 판이 되니 되풀이가 아니에요. 그래서 패가 아니고, 바로 되따낼 수 있어요.",(),0,[m],["바로 되따낼 수 있다","한 번은 다른 곳에 둬야 한다"],lv=len(b.g))
+    return prob(9,'pick',b,"흑이 ‘가’에 두어 백을 따냈어요. 백은 바로 되따낼 수 있을까요?",f"흑이 따낸 돌은 {len(x)}개예요. 백이 되따내도 처음과 다른 판이 되니 되풀이가 아니에요. 그래서 패가 아니고, 바로 되따낼 수 있어요.",(),0,[m],["바로 되따낼 수 있다","한 번은 다른 곳에 둬야 한다"],lv=len(b.g))
 # ---------- 10강 계가
 def g10(R):
     f=R.choice(SYM); x=R.randint(3,5); g={}
@@ -335,7 +337,7 @@ def eyes(a):
     except AssertionError: return []
     key=(s['W'],s['B']); fb=lambda b:mk({f(p):c for p,c in b.g.items()}); F=lambda i:I(f((i%N,i//N)))
     O=["이대로 살아 있다","먼저 두는 쪽이 정한다","이대로 죽어 있다"]; T={('삶','삶'):0,('죽음','삶'):1,('죽음','죽음'):2}
-    W=[f"{name}이에요." if name[-1]!='칸' else f"{name}이에요.","" ]
+    W=[f"{name}{'이에요' if (ord(name[-1])-0xAC00)%28 else '예요'}.","" ]
     if key in T:
         k=T[key]; y=[" 백이 먼저 급소를 찔러도 흑이 남은 자리를 받아 두 집이 나요. 그래서 지금은 손을 빼도 돼요."," 급소가 하나예요. 흑이 먼저 두면 살고, 백이 먼저 두면 죽어요. 그래서 바로 두어야 하는 급한 자리예요."," 흑이 먼저 둬도 백이 남은 급소를 차지해 두 집이 안 나요. 여기에 더 두면 돌만 늘어나니 손해예요."][k]
         r.append(prob(les,'pick',fb(b),"흑의 안쪽이 비어 있어요. 이 흑은 어떤 상태일까요?",W[0]+y,(),k,opts=O,lv=n*2+1))
